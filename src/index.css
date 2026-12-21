@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #F5EBDD;
+    color: #1F1B13;
+    font-family: 'Lato', sans-serif;
+  }
+}
+
+@keyframes blinkOrderPending {
+  0%, 100% {
+    background-color: rgba(217, 130, 50, 0.22);
+    box-shadow: 0 0 0 4px rgba(217, 130, 50, 0.5), 0 8px 20px -6px rgba(217, 130, 50, 0.35);
+  }
+  50% {
+    background-color: #FFFBF4;
+    box-shadow: 0 0 0 1px rgba(217, 130, 50, 0.25), 0 2px 6px rgba(0, 0, 0, 0.04);
+  }
+}
+
+@keyframes blinkOrderPaid {
+  0%, 100% {
+    background-color: rgba(35, 76, 54, 0.14);
+    box-shadow: 0 0 0 4px rgba(35, 76, 54, 0.45), 0 8px 20px -6px rgba(35, 76, 54, 0.3);
+  }
+  50% {
+    background-color: #F7FBF8;
+    box-shadow: 0 0 0 1px rgba(35, 76, 54, 0.2), 0 2px 6px rgba(0, 0, 0, 0.04);
+  }
+}
+
+@keyframes blinkCtaRing {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba(217, 130, 50, 0.5);
+    transform: scale(1.02);
+  }
+  50% {
+    box-shadow: 0 0 0 0 rgba(217, 130, 50, 0);
+    transform: scale(1);
+  }
+}
+
+.blink-order-pending {
+  animation: blinkOrderPending 1.05s ease-in-out infinite;
+}
+
+.blink-order-paid {
+  animation: blinkOrderPaid 1.05s ease-in-out infinite;
+}
+
+.blink-cta-ring {
+  animation: blinkCtaRing 1.05s ease-in-out infinite;
+}
+
+@keyframes blinkOrderReady {
+  0%, 100% {
+    background-color: rgba(217, 130, 50, 0.16);
+    box-shadow: 0 0 0 4px rgba(35, 76, 54, 0.45), 0 8px 20px -6px rgba(217, 130, 50, 0.35);
+  }
+  50% {
+    background-color: #FFFDF8;
+    box-shadow: 0 0 0 1px rgba(35, 76, 54, 0.25), 0 2px 6px rgba(0, 0, 0, 0.04);
+  }
+}
+
+.blink-order-ready {
+  animation: blinkOrderReady 1.05s ease-in-out infinite;
+}
