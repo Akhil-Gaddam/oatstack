@@ -285,6 +285,7 @@ const DEFAULT_SETTINGS = {
     STORE_CONFIG.stallLocation.closedMessage ||
     'All stacked out for today! Back tomorrow at 6:00 AM.',
   soldOutIds: PRODUCTS.filter((p) => p.inStock === false).map((p) => p.id),
+  hiddenProductIds: PRODUCTS.filter((p) => p.hiddenByDefault === true).map((p) => p.id),
   qrImageUrl: STORE_CONFIG.paymentConfig?.qrImageUrl || '',
   upiId: STORE_CONFIG.paymentConfig?.upiId || '',
   customProducts: null,
@@ -334,6 +335,9 @@ function normalizeSettings(parsed) {
     soldOutIds: Array.isArray(parsed.soldOutIds)
       ? parsed.soldOutIds.filter((id) => validProductIds.has(id))
       : DEFAULT_SETTINGS.soldOutIds,
+    hiddenProductIds: Array.isArray(parsed.hiddenProductIds)
+      ? parsed.hiddenProductIds.filter((id) => validProductIds.has(id))
+      : DEFAULT_SETTINGS.hiddenProductIds,
     qrImageUrl:
       typeof parsed.qrImageUrl === 'string'
         ? parsed.qrImageUrl
@@ -478,6 +482,23 @@ export function StoreProvider({ children }) {
         soldOutIds: exists
           ? prev.soldOutIds.filter((id) => id !== productId)
           : [...prev.soldOutIds, productId],
+      };
+      syncSettingsToCloud(next);
+      return next;
+    });
+  }, []);
+
+  const toggleProductHidden = useCallback((productId) => {
+    setSettings((prev) => {
+      const currentHidden = Array.isArray(prev.hiddenProductIds)
+        ? prev.hiddenProductIds
+        : [];
+      const exists = currentHidden.includes(productId);
+      const next = {
+        ...prev,
+        hiddenProductIds: exists
+          ? currentHidden.filter((id) => id !== productId)
+          : [...currentHidden, productId],
       };
       syncSettingsToCloud(next);
       return next;
@@ -993,9 +1014,19 @@ export function StoreProvider({ children }) {
     syncSettingsToCloud(DEFAULT_SETTINGS);
   }, [pushDeletedBackup]);
 
-  const products = useMemo(
+  const allProducts = useMemo(
     () => (Array.isArray(settings.customProducts) ? settings.customProducts : PRODUCTS),
     [settings.customProducts]
+  );
+
+  const hiddenProductSet = useMemo(
+    () => new Set(Array.isArray(settings.hiddenProductIds) ? settings.hiddenProductIds : []),
+    [settings.hiddenProductIds]
+  );
+
+  const products = useMemo(
+    () => allProducts.filter((p) => !hiddenProductSet.has(p.id)),
+    [allProducts, hiddenProductSet]
   );
 
   const builderOptions = useMemo(
@@ -1043,6 +1074,11 @@ export function StoreProvider({ children }) {
     [settings.soldOutIds]
   );
 
+  const isProductHidden = useCallback(
+    (productId) => hiddenProductSet.has(productId),
+    [hiddenProductSet]
+  );
+
   const formattedHoursRange = useMemo(() => {
     const openLabel = formatTime12h(settings.openTime);
     const closeLabel = formatTime12h(settings.closeTime);
@@ -1082,6 +1118,7 @@ export function StoreProvider({ children }) {
       brandProfile,
       analytics,
       deletedBackups,
+      allProducts,
       products,
       categories,
       builderOptions,
@@ -1093,6 +1130,7 @@ export function StoreProvider({ children }) {
       lockAdmin,
       updateTimings,
       toggleProductStock,
+      toggleProductHidden,
       setAllInStock,
       setAllSoldOut,
       saveProduct,
@@ -1114,6 +1152,7 @@ export function StoreProvider({ children }) {
       clearDeletedBackups,
       resetStoreSettings,
       isProductSoldOut,
+      isProductHidden,
     }),
     [
       settings,
@@ -1125,6 +1164,7 @@ export function StoreProvider({ children }) {
       brandProfile,
       analytics,
       deletedBackups,
+      allProducts,
       products,
       categories,
       builderOptions,
@@ -1136,6 +1176,7 @@ export function StoreProvider({ children }) {
       lockAdmin,
       updateTimings,
       toggleProductStock,
+      toggleProductHidden,
       setAllInStock,
       setAllSoldOut,
       saveProduct,
@@ -1157,6 +1198,7 @@ export function StoreProvider({ children }) {
       clearDeletedBackups,
       resetStoreSettings,
       isProductSoldOut,
+      isProductHidden,
     ]
   );
 

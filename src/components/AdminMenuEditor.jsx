@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import {
   Check,
   Edit3,
+  Eye,
+  EyeOff,
   ImagePlus,
   Plus,
   RotateCcw,
@@ -55,7 +57,10 @@ function toFormState(product) {
 
 export default function AdminMenuEditor() {
   const {
+    allProducts,
     products,
+    isProductHidden,
+    toggleProductHidden,
     builderOptions,
     saveProduct,
     deleteProduct,
@@ -568,64 +573,101 @@ export default function AdminMenuEditor() {
             </form>
           )}
 
-          {/* Menu Items List */}
+          {/* Menu Items List (includes Hidden / Draft items so owner can Show anytime) */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {products.map((product) => (
-              <div
-                key={product.id}
-                className="bg-surface-container-low rounded-xl border border-outline-variant p-3.5 flex items-start justify-between gap-3"
-              >
-                <div className="flex items-start gap-3 min-w-0">
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                    className="w-16 h-16 rounded-lg object-cover shrink-0 border border-outline-variant"
-                  />
-                  <div className="flex flex-col gap-0.5 min-w-0">
-                    <span className="font-title text-title-md text-primary font-semibold truncate">
-                      {product.name}
-                    </span>
-                    <span className="font-mono text-label-sm text-primary">
-                      {formatPrice(product.price)}{' '}
-                      {product.displayPrice > product.price && (
-                        <del className="text-on-surface-variant ml-1">
-                          {formatPrice(product.displayPrice)}
-                        </del>
-                      )}{' '}
-                      · {product.category}
-                    </span>
-                    <span className="text-label-sm text-on-surface-variant truncate">
-                      Ingredients:{' '}
-                      {product.ingredients?.length
-                        ? product.ingredients.join(', ')
-                        : 'None listed'}
-                    </span>
-                    <span className="font-mono text-[11px] text-on-surface-variant">
-                      {product.nutrition?.calories} · {product.nutrition?.protein} protein
-                    </span>
+            {(allProducts || products).map((product) => {
+              const hidden = isProductHidden?.(product.id);
+              return (
+                <div
+                  key={product.id}
+                  className={`rounded-xl border p-3.5 flex items-start justify-between gap-3 ${
+                    hidden
+                      ? 'bg-surface-container border-dashed border-accent/60 opacity-90'
+                      : 'bg-surface-container-low border-outline-variant'
+                  }`}
+                >
+                  <div className="flex items-start gap-3 min-w-0">
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      className={`w-16 h-16 rounded-lg object-cover shrink-0 border border-outline-variant ${
+                        hidden ? 'grayscale opacity-75' : ''
+                      }`}
+                    />
+                    <div className="flex flex-col gap-0.5 min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-title text-title-md text-primary font-semibold truncate">
+                          {product.name}
+                        </span>
+                        {hidden && (
+                          <span className="px-2 py-0.5 rounded-full bg-accent-container text-on-accent-container font-label text-[10px] font-bold uppercase tracking-wide shrink-0">
+                            Hidden
+                          </span>
+                        )}
+                      </div>
+                      <span className="font-mono text-label-sm text-primary">
+                        {formatPrice(product.price)}{' '}
+                        {product.displayPrice > product.price && (
+                          <del className="text-on-surface-variant ml-1">
+                            {formatPrice(product.displayPrice)}
+                          </del>
+                        )}{' '}
+                        · {product.category}
+                      </span>
+                      <span className="text-label-sm text-on-surface-variant truncate">
+                        Ingredients:{' '}
+                        {product.ingredients?.length
+                          ? product.ingredients.join(', ')
+                          : 'None listed'}
+                      </span>
+                      <span className="font-mono text-[11px] text-on-surface-variant">
+                        {product.nutrition?.calories} · {product.nutrition?.protein} protein
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => toggleProductHidden?.(product.id)}
+                      className={`inline-flex items-center justify-center gap-1 px-3 py-1 rounded-full font-label text-label-sm border ${
+                        hidden
+                          ? 'bg-primary text-on-primary border-primary font-bold hover:opacity-95'
+                          : 'bg-surface-container border-outline-variant text-on-surface-variant hover:border-accent hover:text-accent'
+                      }`}
+                    >
+                      {hidden ? (
+                        <>
+                          <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Show</span>
+                        </>
+                      ) : (
+                        <>
+                          <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Hide</span>
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingForm(toFormState(product))}
+                      className="inline-flex items-center justify-center gap-1 px-3 py-1 rounded-full bg-surface-container border border-primary text-primary font-label text-label-sm hover:bg-primary-container"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Edit</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteItem(product)}
+                      className="inline-flex items-center justify-center gap-1 px-3 py-1 rounded-full border border-error text-error font-label text-label-sm hover:bg-error/10"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Delete</span>
+                    </button>
                   </div>
                 </div>
-
-                <div className="flex flex-col gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setEditingForm(toFormState(product))}
-                    className="inline-flex items-center justify-center gap-1 px-3 py-1 rounded-full bg-surface-container border border-primary text-primary font-label text-label-sm hover:bg-primary-container"
-                  >
-                    <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Edit</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteItem(product)}
-                    className="inline-flex items-center justify-center gap-1 px-3 py-1 rounded-full border border-error text-error font-label text-label-sm hover:bg-error/10"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Delete</span>
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
