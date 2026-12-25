@@ -44,24 +44,18 @@ export function formatWhatsAppOrderMessage({
   const isDelivery = orderType === 'Delivery';
   const isCounterPay = paymentMode === 'counter';
   const paymentModeLabel = isCounterPay
-    ? isDelivery
-      ? 'Pay on Delivery (QR / Cash)'
-      : 'Pay at Stall (QR / Cash)'
+    ? 'Pay on Delivery (QR / Cash)'
     : 'Pay Online (UPI / QR)';
   const hasCustomStack = items.some(
     (item) => item.isCustomStack || item.productId?.startsWith('custom-')
   );
 
   const lines = [
-    `*NEW ${isDelivery ? 'DELIVERY' : 'PICKUP'} ORDER #${orderRef} — OAT STACK*`,
+    `*NEW DELIVERY ORDER #${orderRef} — OAT STACK*`,
     '',
     `Name: ${cleanName}`,
     `Mobile: ${cleanPhone}`,
-    `Order Type: ${
-      isDelivery
-        ? `Home / Office Delivery (Within ${STORE_CONFIG.deliveryRadiusKm} km radius)`
-        : 'Stall Pickup'
-    }`,
+    `Order Type: Home / Office Delivery (Within ${STORE_CONFIG.deliveryRadiusKm} km radius)`,
     `Payment Mode: ${paymentModeLabel}`,
   ];
 
@@ -135,16 +129,12 @@ export function formatWhatsAppOrderMessage({
 
   lines.push(
     '',
-    isDelivery
-      ? isCounterPay
-        ? `Note: Delivery is available only within a ${STORE_CONFIG.deliveryRadiusKm} km radius from ${STORE_CONFIG.stallLocation.stallName}. Payment Mode: Pay on Delivery. Please confirm this delivery order.`
-        : `Note: Delivery is available only within a ${STORE_CONFIG.deliveryRadiusKm} km radius from ${STORE_CONFIG.stallLocation.stallName}. Payment Mode: Pay Online (UPI / QR). Please confirm and share your UPI QR / payment link.`
-      : isCounterPay
-      ? 'Payment Mode: Pay at Stall. Please confirm my pickup order.'
-      : 'Payment Mode: Pay Online (UPI / QR). Please confirm and share your UPI QR / payment link.'
+    isCounterPay
+      ? `Note: Delivery is available only within a ${STORE_CONFIG.deliveryRadiusKm} km radius from ${STORE_CONFIG.stallLocation.stallName}. Payment Mode: Pay on Delivery. Please confirm this delivery order.`
+      : `Note: Delivery is available only within a ${STORE_CONFIG.deliveryRadiusKm} km radius from ${STORE_CONFIG.stallLocation.stallName}. Payment Mode: Pay Online (UPI / QR). Please confirm and share your UPI QR / payment link.`
   );
 
-  // 1-tap Owner Accept & Auto-Filled Reply link (separately tailored for Delivery vs Pickup and Payment Mode)
+  // 1-tap Owner Accept & Auto-Filled Reply link (tailored for 2 km Delivery)
   const customerDigits = cleanPhone.replace(/[^\d]/g, '');
   if (customerDigits.length === 10) {
     const itemSummary = items
@@ -177,38 +167,22 @@ export function formatWhatsAppOrderMessage({
       }
     }
 
-    const acceptReply = isDelivery
-      ? [
-          `Hi ${cleanName}, thank you for choosing OAT STACK!`,
-          `Your delivery order #${orderRef} (${itemSummary}) is confirmed within our ${STORE_CONFIG.deliveryRadiusKm} km delivery radius from ${stallName}, and is being freshly prepared right now.`,
-          '',
-          deliveryAddress?.trim() ? `Delivery Address: ${deliveryAddress.trim()}` : null,
-          `Total Amount: ${formatPrice(total)}`,
-          `Payment Mode: ${paymentModeLabel}`,
-          `(Delivery applies strictly within ${STORE_CONFIG.deliveryRadiusKm} km of our stall location.)`,
-          '',
-          isCounterPay
-            ? `It will be delivered directly to your address shortly once freshly prepared — please pay ${formatPrice(total)} via UPI QR or cash upon delivery.`
-            : `To pay online, please use the attached UPI QR code / payment link in this message to pay ${formatPrice(total)} via GPay / PhonePe / Paytm and share the payment screenshot here — it will be delivered directly to your address once freshly prepared!`,
-          ...singleMessagePaymentDetails,
-        ]
-          .filter((line) => line !== null)
-          .join('\n')
-      : [
-          `Hi ${cleanName}, thank you for choosing OAT STACK!`,
-          `Your pickup order #${orderRef} (${itemSummary}) has been accepted and is being freshly prepared right now (ready in ~10 mins).`,
-          '',
-          `Pickup Location: ${stallName}`,
-          `Address: ${streetAddress}`,
-          `Google Maps Link: ${mapsPinUrl}`,
-          '',
-          `Total Amount: ${formatPrice(total)}`,
-          `Payment Mode: ${paymentModeLabel}`,
-          isCounterPay
-            ? `You can pay ${formatPrice(total)} via UPI QR or cash directly at the stall when picking up.`
-            : `To pay online, use the attached UPI QR code / payment link in this message (and send your screenshot here).`,
-          ...singleMessagePaymentDetails,
-        ].join('\n');
+    const acceptReply = [
+      `Hi ${cleanName}, thank you for choosing OAT STACK!`,
+      `Your delivery order #${orderRef} (${itemSummary}) is confirmed within our ${STORE_CONFIG.deliveryRadiusKm} km delivery radius from ${stallName}, and is being freshly prepared right now.`,
+      '',
+      deliveryAddress?.trim() ? `Delivery Address: ${deliveryAddress.trim()}` : null,
+      `Total Amount: ${formatPrice(total)}`,
+      `Payment Mode: ${paymentModeLabel}`,
+      `(Delivery applies strictly within ${STORE_CONFIG.deliveryRadiusKm} km of our stall location.)`,
+      '',
+      isCounterPay
+        ? `It will be delivered directly to your address shortly once freshly prepared — please pay ${formatPrice(total)} via UPI QR or cash upon delivery.`
+        : `To pay online, please use the attached UPI QR code / payment link in this message to pay ${formatPrice(total)} via GPay / PhonePe / Paytm and share the payment screenshot here — it will be delivered directly to your address once freshly prepared!`,
+      ...singleMessagePaymentDetails,
+    ]
+      .filter((line) => line !== null)
+      .join('\n');
 
     const acceptUrl = `https://wa.me/91${customerDigits}?text=${encodeURIComponent(
       acceptReply

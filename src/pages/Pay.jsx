@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Check,
@@ -43,6 +43,19 @@ export default function Pay() {
   const [upiRef, setUpiRef] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+
+  const alreadyPaidOrReported =
+    Boolean(matchedOrder?.isPaid) ||
+    matchedOrder?.paymentStatus === 'customer_reported_paid';
+
+  // Automatically redirect back to /orders right after payment is sent or verified (no stuck QR screen)
+  useEffect(() => {
+    if (!alreadyPaidOrReported) return;
+    const timer = setTimeout(() => {
+      navigate('/orders', { replace: true });
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [alreadyPaidOrReported, navigate]);
 
   if (!isOrderingActive) {
     return <ShowcaseNoticeCard title="Online Payments Are Paused Right Now" />;
@@ -89,7 +102,7 @@ export default function Pay() {
         upiRef: cleanRef,
         paymentApp,
       });
-      navigate('/orders');
+      navigate('/orders', { replace: true });
     } catch (err) {
       setErrorMsg(
         err?.message || 'Unable to notify the stall right now. Please try again.'
@@ -99,21 +112,13 @@ export default function Pay() {
     }
   };
 
-  const alreadyPaidOrReported =
-    matchedOrder?.isPaid || matchedOrder?.paymentStatus === 'customer_reported_paid';
-
   return (
     <section className="max-w-2xl mx-auto px-page-margin py-section-sm lg:py-section-lg">
       <div className="bg-surface-container rounded-2xl border border-outline-variant p-6 sm:p-8 shadow-sm flex flex-col items-center text-center gap-5">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">
           <QrCode className="w-3.5 h-3.5" aria-hidden="true" />
           <span>
-            OAT STACK ·{' '}
-            {matchedOrder
-              ? isDelivery
-                ? '2 km Delivery · Online Payment'
-                : 'Stall Pickup · Online Payment'
-              : 'Online Payment'}
+            OAT STACK · 2 km Delivery · Online Payment
           </span>
         </span>
 
@@ -143,9 +148,7 @@ export default function Pay() {
           <div className="bg-surface-container-low rounded-xl border border-outline-variant p-6 w-full flex flex-col items-center gap-2 text-on-surface-variant">
             <QrCode className="w-10 h-10 text-primary/60" aria-hidden="true" />
             <p className="font-body text-body-sm max-w-sm">
-              {isDelivery
-                ? 'Our UPI QR code is not uploaded yet. You can pay via QR or cash directly when your delivery arrives.'
-                : 'Our UPI QR code is not uploaded yet. You can pay via QR or cash directly when picking up at the stall.'}
+              Our UPI QR code is not uploaded yet. You can pay via QR or cash directly when your delivery arrives.
             </p>
           </div>
         )}
@@ -210,8 +213,8 @@ export default function Pay() {
               <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
               <span>
                 {matchedOrder?.isPaid
-                  ? 'Payment Verified by Stall!'
-                  : 'Payment Confirmation Sent to Stall!'}
+                  ? 'Payment Verified! Redirecting to Your Orders...'
+                  : 'Payment Sent! Redirecting to Your Orders...'}
               </span>
             </div>
             {(matchedOrder?.paymentApp || matchedOrder?.upiRef) && (
@@ -222,9 +225,10 @@ export default function Pay() {
             )}
             <Link
               to="/orders"
+              replace
               className="mt-1 inline-flex items-center justify-center bg-primary text-on-primary px-5 py-2 rounded-full font-label text-label-sm"
             >
-              Back to Your Orders
+              Go to Your Orders Now
             </Link>
           </div>
         ) : (
@@ -240,9 +244,7 @@ export default function Pay() {
                   Confirm Your Payment Details
                 </h2>
                 <p className="font-body text-body-sm text-on-surface-variant">
-                  {isDelivery
-                    ? 'After paying via UPI, enter your Transaction / UTR Reference No. below so our stall immediately gets your payment alert and dispatches your 2 km delivery.'
-                    : 'After paying via UPI, enter your Transaction / UTR Reference No. below so our stall immediately gets your payment alert and prepares your pickup order.'}
+                  After paying via UPI, enter your Transaction / UTR Reference No. below so our stall immediately gets your payment alert and dispatches your 2 km delivery.
                 </p>
               </div>
 

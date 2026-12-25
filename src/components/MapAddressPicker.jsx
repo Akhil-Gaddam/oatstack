@@ -23,7 +23,6 @@ export default function MapAddressPicker({
   initialCoords = null,
   onClose,
   onConfirmLocation,
-  onSwitchToPickup,
 }) {
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
@@ -249,25 +248,15 @@ export default function MapAddressPicker({
             >
               Cancel
             </button>
-            {!pinState.withinRadius && typeof onSwitchToPickup === 'function' ? (
-              <button
-                type="button"
-                onClick={onSwitchToPickup}
-                className="px-5 py-2.5 rounded-full bg-primary text-on-primary font-label text-label-md hover:opacity-95"
-              >
-                Switch to Free Stall Pickup
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled={!pinState.withinRadius || pinState.loading}
-                onClick={() => onConfirmLocation(pinState)}
-                className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-accent text-on-accent font-label text-label-lg hover:opacity-95 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <Check className="w-4 h-4" aria-hidden="true" />
-                <span>Confirm Selected Location</span>
-              </button>
-            )}
+            <button
+              type="button"
+              disabled={!pinState.withinRadius || pinState.loading}
+              onClick={() => onConfirmLocation(pinState)}
+              className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-accent text-on-accent font-label text-label-lg hover:opacity-95 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <Check className="w-4 h-4" aria-hidden="true" />
+              <span>Confirm Selected Location</span>
+            </button>
           </div>
         </div>
       </div>

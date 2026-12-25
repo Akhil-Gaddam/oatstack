@@ -229,9 +229,7 @@ export function OrderProvider({ children }) {
                     kind: 'accepted',
                     soundKind: 'order_accepted',
                     title: `Order #${order.orderId} Accepted!`,
-                    message: isDelivery
-                      ? 'Freshly preparing your stack for 2 km delivery now.'
-                      : 'Freshly preparing your stack at the stall now.',
+                    message: 'Freshly preparing your stack for 2 km delivery now.',
                     actionUrl: '/orders',
                   });
                 }
@@ -240,12 +238,8 @@ export function OrderProvider({ children }) {
                   orderId: order.orderId,
                   kind: 'ready',
                   soundKind: 'order_ready',
-                  title: isDelivery
-                    ? `Order #${order.orderId} Out for Delivery!`
-                    : `Order #${order.orderId} Ready for Pickup!`,
-                  message: isDelivery
-                    ? 'Fresh & packed! Our rider is heading to your address.'
-                    : 'Your stack is fresh and waiting at the OAT STACK counter!',
+                  title: `Order #${order.orderId} Out for Delivery!`,
+                  message: 'Fresh & packed! Our rider is heading to your address.',
                   actionUrl: '/orders',
                 });
               } else if (order.status === 'completed') {

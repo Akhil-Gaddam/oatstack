@@ -30,8 +30,8 @@ import {
 const STATUS_STEPS = [
   { key: 'pending', label: 'Order Received', short: 'Received' },
   { key: 'accepted', label: 'Accepted & Preparing', short: 'Preparing' },
-  { key: 'ready', label: 'Ready / Delivering', short: 'Ready' },
-  { key: 'completed', label: 'Completed', short: 'Done' },
+  { key: 'ready', label: 'Out for Delivery', short: 'On the way' },
+  { key: 'completed', label: 'Delivered', short: 'Delivered' },
 ];
 
 function getStepIndex(status) {
@@ -221,8 +221,7 @@ export default function Orders() {
                 </>
               ) : (
                 <>
-                  You can still view your previous &amp; active orders below. Visit{' '}
-                  <strong>{stallLocation.stallName}</strong> ({formattedHoursRange}) to order fresh at the stall!
+                  You can still view your previous &amp; active orders below. Online local delivery (within 2 km) resumes during opening hours (<strong>{formattedHoursRange}</strong>).
                 </>
               )}
             </span>
@@ -240,13 +239,13 @@ export default function Orders() {
       {/* Acceptance Policy Banner (Only shown when Online Ordering is Active) */}
       {isOrderingActive && (
         <div className="bg-primary-container/45 border border-primary/25 rounded-xl px-4 py-3 font-body text-body-sm text-on-surface flex flex-col gap-1">
-          <strong className="text-primary">Order &amp; Payment Flow:</strong>
+          <strong className="text-primary">Order &amp; Payment Flow (2 km Delivery):</strong>
           <ul className="list-disc pl-5 text-on-surface-variant flex flex-col gap-0.5">
             <li>
-              <strong>Stall Pickup:</strong> Fresh prep begins after stall acceptance. Pay Online orders get a blinking pay button once accepted; Pay at Stall orders pay via Cash or UPI QR when collecting.
+              <strong>Pay Online (UPI / QR):</strong> Fresh prep &amp; 2 km delivery begin after stall acceptance. Your Pay Online button lights up once accepted.
             </li>
             <li>
-              <strong>2 km Delivery:</strong> Fresh prep &amp; dispatch begin after stall acceptance. Pay Online orders pay right after acceptance; Pay on Delivery orders pay via Cash or UPI QR at your doorstep.
+              <strong>Pay on Delivery:</strong> Fresh prep &amp; dispatch begin after stall acceptance. Pay via Cash or UPI QR at your doorstep.
             </li>
           </ul>
         </div>
@@ -265,14 +264,10 @@ export default function Orders() {
             </h2>
             <p className="font-body text-body-sm text-on-primary-container">
               {!newlyPlacedOrder
-                ? 'Your order has been sent straight to our stall counter. Keep this page open to watch live updates as we accept and prepare your stack.'
-                : newlyIsDelivery && newlyIsOnline
+                ? 'Your 2 km Delivery order has been sent straight to our kitchen. Keep this page open to watch live updates as we accept and prepare your stack.'
+                : newlyIsOnline
                   ? 'Your 2 km Delivery order is with our counter. Keep this page open — as soon as the stall accepts it, your blinking Pay Online Now button will appear below.'
-                  : newlyIsDelivery && !newlyIsOnline
-                    ? 'Your 2 km Delivery order is with our counter. Fresh prep and delivery begin right after stall acceptance — pay via Cash or UPI QR upon delivery.'
-                    : !newlyIsDelivery && newlyIsOnline
-                      ? 'Your Stall Pickup order is with our counter. Keep this page open — as soon as the stall accepts it, your blinking Pay Online Now button will appear below.'
-                      : 'Your Stall Pickup order is with our counter. Fresh prep begins right after stall acceptance — pay via Cash or UPI QR when collecting at the stall.'}
+                  : 'Your 2 km Delivery order is with our counter. Fresh prep and delivery begin right after stall acceptance — pay via Cash or UPI QR upon delivery.'}
             </p>
           </div>
         </div>
@@ -401,9 +396,7 @@ export default function Orders() {
             const topStatusBanner = isCompleted
               ? {
                   label: isMostRecentPast ? 'Your Last Order · Completed' : 'Order Completed',
-                  detail: isDelivery
-                    ? 'Delivered to your doorstep · Thank you!'
-                    : 'Collected at stall · Thank you!',
+                  detail: 'Delivered to your doorstep · Thank you!',
                   style: 'bg-primary text-on-primary',
                   icon: CheckCircle2,
                 }
@@ -416,10 +409,8 @@ export default function Orders() {
                   }
                   : order.status === 'ready'
                   ? {
-                      label: isDelivery ? 'Out for 2 km Delivery' : 'Ready for Pickup',
-                      detail: isDelivery
-                        ? 'Rider is heading to your address'
-                        : 'Ready at OAT STACK stall counter',
+                      label: 'Out for 2 km Delivery',
+                      detail: 'Rider is heading to your address',
                       style: 'bg-accent text-on-accent',
                       icon: BellRing,
                     }
@@ -477,18 +468,10 @@ export default function Orders() {
                         #{order.orderId}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label text-label-sm ${
-                          isDelivery
-                            ? 'bg-accent-container text-on-accent-container'
-                            : 'bg-primary-container text-on-primary-container'
-                        }`}
+                        className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label text-label-sm bg-accent-container text-on-accent-container"
                       >
-                        {isDelivery ? (
-                          <Truck className="w-3.5 h-3.5" aria-hidden="true" />
-                        ) : (
-                          <Store className="w-3.5 h-3.5" aria-hidden="true" />
-                        )}
-                        <span>{isDelivery ? 'Local Delivery (2 km)' : 'Stall Pickup'}</span>
+                        <Truck className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Local Delivery (2 km)</span>
                       </span>
                       <span
                         className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label text-label-sm ${
@@ -511,9 +494,7 @@ export default function Orders() {
                               ? needsOnlinePaymentNow
                                 ? 'UNPAID · PAY NOW!'
                                 : 'Pay Online (UPI / QR)'
-                              : isDelivery
-                                ? 'Pay on Delivery'
-                                : 'Pay at Stall'}
+                              : 'Pay on Delivery'}
                       </span>
                     </div>
 
@@ -579,12 +560,8 @@ export default function Orders() {
                       <p className="font-body text-body-sm text-on-surface-variant pt-1 border-t border-outline-variant/60">
                         Waiting for stall acceptance —{' '}
                         {order.paymentMode === 'online'
-                          ? isDelivery
-                            ? 'your Pay Online button will light up here as soon as our stall accepts your 2 km delivery order.'
-                            : 'your Pay Online button will light up here as soon as our stall accepts your pickup order.'
-                          : isDelivery
-                            ? 'fresh prep and 2 km delivery start once accepted, with Cash or UPI QR collected on delivery.'
-                            : 'fresh preparation starts once accepted, and you can pay via Cash or UPI QR at the stall.'}
+                          ? 'your Pay Online button will light up here as soon as our stall accepts your 2 km delivery order.'
+                          : 'fresh prep and 2 km delivery start once accepted, with Cash or UPI QR collected on delivery.'}
                       </p>
                     )}
 
@@ -600,13 +577,11 @@ export default function Orders() {
                             <span className="inline-flex items-center gap-1.5 font-title text-title-md text-primary font-bold">
                               <BellRing className="w-4 h-4 text-accent animate-bounce" aria-hidden="true" />
                               <span>
-                                ACTION REQUIRED · {isDelivery ? 'Delivery' : 'Pickup'} Order Accepted!
+                                ACTION REQUIRED · Delivery Order Accepted!
                               </span>
                             </span>
                             <span className="font-body text-body-sm text-on-accent-container font-semibold">
-                              {isDelivery
-                                ? 'Our stall is waiting for your online UPI payment — pay now so we can prepare & dispatch your 2 km delivery!'
-                                : 'Our stall is waiting for your online UPI payment — pay now so we can prepare your pickup bowl right away!'}
+                              Our stall is waiting for your online UPI payment — pay now so we can prepare &amp; dispatch your 2 km delivery!
                             </span>
                           </div>
                           <Link
@@ -628,12 +603,8 @@ export default function Orders() {
                           className="font-body text-body-sm text-primary font-semibold pt-1 border-t border-outline-variant/60"
                         >
                           {order.paymentMode === 'online'
-                            ? isDelivery
-                              ? '✓ Accepted & Paid — Freshly preparing your order for 2 km delivery now!'
-                              : '✓ Accepted & Paid — Freshly preparing your pickup order now!'
-                            : isDelivery
-                              ? '✓ Accepted by Stall — Freshly preparing your 2 km delivery! Pay via Cash or UPI QR on arrival.'
-                              : '✓ Accepted by Stall — Freshly preparing your pickup order! Pay via Cash or UPI QR at the stall.'}
+                            ? '✓ Accepted & Paid — Freshly preparing your order for 2 km delivery now!'
+                            : '✓ Accepted by Stall — Freshly preparing your 2 km delivery! Pay via Cash or UPI QR on arrival.'}
                         </p>
                       )}
 
@@ -646,12 +617,8 @@ export default function Orders() {
                           className="font-body text-body-sm text-primary font-semibold pt-1 border-t border-outline-variant/60"
                         >
                           {order.paymentMode === 'online'
-                            ? isDelivery
-                              ? '✓ Out for 2 km Delivery — Already paid online; our rider is on the way!'
-                              : '✓ Ready for Pickup — Already paid online! Come collect your fresh stack at the stall.'
-                            : isDelivery
-                              ? '✓ Out for 2 km Delivery — Keep Cash or UPI ready to pay when your order arrives.'
-                              : '✓ Ready for Pickup — Come collect your fresh stack and pay via Cash or UPI QR at the stall.'}
+                            ? '✓ Out for 2 km Delivery — Already paid online; our rider is on the way!'
+                            : '✓ Out for 2 km Delivery — Keep Cash or UPI ready to pay when your order arrives.'}
                         </p>
                       )}
                   </div>
@@ -714,9 +681,9 @@ export default function Orders() {
                   })}
                 </div>
 
-                {/* Pickup / Delivery Address Box */}
-                <div className="rounded-lg bg-surface-container-low border border-outline-variant p-3.5 flex flex-wrap items-center justify-between gap-3 text-body-sm">
-                  {isDelivery ? (
+                {/* Delivery Address Box */}
+                {order.deliveryAddress && (
+                  <div className="rounded-lg bg-surface-container-low border border-outline-variant p-3.5 flex flex-wrap items-center justify-between gap-3 text-body-sm">
                     <div className="flex items-start gap-2">
                       <MapPin className="w-4 h-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
                       <div>
@@ -724,31 +691,8 @@ export default function Orders() {
                         <span className="text-on-surface">{order.deliveryAddress}</span>
                       </div>
                     </div>
-                  ) : (
-                    <>
-                      <div className="flex items-start gap-2">
-                        <Store className="w-4 h-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
-                        <div>
-                          <strong className="text-primary">
-                            Pickup at {stallLocation.stallName}
-                          </strong>
-                          <div className="text-on-surface-variant">
-                            {stallLocation.streetAddress}
-                          </div>
-                        </div>
-                      </div>
-                      <a
-                        href={mapsUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-primary font-label text-label-sm hover:text-accent underline underline-offset-4"
-                      >
-                        <Navigation className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Directions</span>
-                      </a>
-                    </>
-                  )}
-                </div>
+                  </div>
+                )}
 
                 {/* Footer Actions */}
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-outline-variant">

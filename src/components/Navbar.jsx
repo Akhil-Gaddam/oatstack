@@ -4,20 +4,22 @@ import {
   Bell,
   BellRing,
   Lock,
+  LogOut,
   Menu,
   ShieldCheck,
   ShoppingBag,
   Store,
+  User,
   Volume2,
   VolumeX,
   X,
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { useCustomerAuth } from '../context/CustomerAuthContext';
 import { useOrders } from '../context/OrderContext';
 import { useStore } from '../context/StoreContext';
 import {
   getBrowserNotificationPermission,
-  playIndicationSound,
   requestBrowserNotificationPermission,
 } from '../utils/notifications';
 
@@ -32,11 +34,14 @@ const NAV_LINKS = [
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [browserPerm, setBrowserPerm] = useState(getBrowserNotificationPermission);
   const notifDropdownRef = useRef(null);
+  const userMenuRef = useRef(null);
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { totalItems } = useCart();
+  const { customer, isLoggedIn, openLoginModal, logoutCustomer } = useCustomerAuth();
   const {
     activeMyOrdersCount,
     unpaidAcceptedOnlineOrders,
@@ -319,41 +324,6 @@ export default function Navbar() {
                   </div>
                 )}
 
-                {/* Quick Sound Preview */}
-                <div className="px-4 py-2 border-b border-outline-variant bg-surface flex flex-col gap-1.5 text-[11px]">
-                  <span className="text-on-surface-variant font-label">Test Alert Sounds:</span>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => playIndicationSound('order_placed')}
-                      className="px-2 py-0.5 rounded-full border border-outline-variant hover:border-primary text-primary font-label"
-                    >
-                      Placed
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => playIndicationSound('order_accepted')}
-                      className="px-2 py-0.5 rounded-full border border-outline-variant hover:border-primary text-primary font-label"
-                    >
-                      Accepted
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => playIndicationSound('order_accepted_pay_online')}
-                      className="px-2 py-0.5 rounded-full border border-error bg-error/10 text-error font-label font-semibold"
-                    >
-                      Pay Online!
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => playIndicationSound('order_ready')}
-                      className="px-2 py-0.5 rounded-full border border-accent bg-accent-container/50 text-primary font-label font-semibold"
-                    >
-                      Ready Bell
-                    </button>
-                  </div>
-                </div>
-
                 <div className="max-h-72 overflow-y-auto divide-y divide-outline-variant">
                   {customerNotifications.length === 0 ? (
                     <p className="p-4 text-center font-body text-body-sm text-on-surface-variant">
@@ -437,6 +407,66 @@ export default function Navbar() {
             </Link>
           )}
 
+          {/* Small Customer Login / Profile Button */}
+          <div className="relative hidden sm:block" ref={userMenuRef}>
+            {isLoggedIn ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setUserMenuOpen((prev) => !prev)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-primary-container text-primary border border-primary/25 font-label text-label-sm font-semibold hover:opacity-90 shrink-0"
+                >
+                  <User className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span className="max-w-[96px] truncate">
+                    {customer.name.split(' ')[0]}
+                  </span>
+                </button>
+                {userMenuOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 mt-2 w-56 bg-surface-container rounded-2xl border border-outline-variant shadow-xl z-50 p-3 flex flex-col gap-2"
+                  >
+                    <div className="pb-2 border-b border-outline-variant flex flex-col">
+                      <span className="font-title text-body-sm font-bold text-primary truncate">
+                        {customer.name}
+                      </span>
+                      <span className="font-mono text-[11px] text-on-surface-variant">
+                        +91 {customer.phone}
+                      </span>
+                    </div>
+                    <Link
+                      to="/orders"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="px-3 py-1.5 rounded-lg hover:bg-surface-container-low font-label text-label-sm text-on-surface"
+                    >
+                      My Orders
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        logoutCustomer();
+                        setUserMenuOpen(false);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-error/10 font-label text-label-sm text-error text-left"
+                    >
+                      <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Log Out</span>
+                    </button>
+                  </div>
+                )}
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openLoginModal()}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface-container text-primary border border-outline-variant hover:border-primary font-label text-label-sm font-semibold shrink-0"
+              >
+                <User className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Login</span>
+              </button>
+            )}
+          </div>
+
           {/* Mobile Menu Toggle */}
           <button
             id="mobile-menu-btn"
@@ -482,6 +512,44 @@ export default function Navbar() {
                 )}
               </NavLink>
             ))}
+            {/* Mobile Login / Profile */}
+            <div className="pt-2 border-t border-outline-variant">
+              {isLoggedIn ? (
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-col min-w-0">
+                    <span className="font-title text-body-sm font-bold text-primary truncate">
+                      {customer.name}
+                    </span>
+                    <span className="font-mono text-[11px] text-on-surface-variant">
+                      +91 {customer.phone}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      logoutCustomer();
+                      closeMobileMenu();
+                    }}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-error/40 text-error font-label text-label-sm"
+                  >
+                    <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Log Out</span>
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeMobileMenu();
+                    openLoginModal();
+                  }}
+                  className="w-full inline-flex items-center justify-center gap-1.5 bg-surface-container text-primary border border-primary/40 px-4 py-2.5 rounded-full font-label text-label-md font-semibold"
+                >
+                  <User className="w-4 h-4" aria-hidden="true" />
+                  <span>Login with Mobile OTP</span>
+                </button>
+              )}
+            </div>
             {isOrderingActive ? (
               <div className="pt-2 border-t border-outline-variant flex items-center gap-gutter-sm">
                 <Link

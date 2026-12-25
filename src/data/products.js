@@ -25,7 +25,7 @@ export const STORE_CONFIG = {
     qrImageUrl: '',
     // Option 3: Optional merchant UPI ID (e.g. oatstack@okaxis)
     upiId: '',
-    qrPaymentNote: 'Pay via UPI QR code attached in WhatsApp (or at the stall on pickup)',
+    qrPaymentNote: 'Pay via UPI QR code online (or via QR / cash on delivery)',
   },
   stallLocation: {
     stallName: 'OAT STACK Stall, Biodiversity Park',

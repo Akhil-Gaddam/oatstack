@@ -26,8 +26,8 @@ import {
 
 const FAQS = [
   {
-    q: 'How do I place an order for pickup or local delivery?',
-    a: 'Add your favorite bowls or build a custom stack, go to Checkout, select Stall Pickup or Local Delivery (within 2 km), pick Pay Online or Pay at Stall/Delivery, and tap Place Order. Track live updates directly in Your Orders.',
+    q: 'How do I place an order for local delivery?',
+    a: 'Add your favorite bowls or build a custom stack, go to Checkout, enter your delivery address (within 2 km of our stall), choose Pay Online (UPI / QR) or Pay on Delivery, and tap Place Order. Track live updates directly in Your Orders.',
     defaultOpen: true,
   },
   {
@@ -241,7 +241,7 @@ export default function Contact() {
               </span>
               <h2 className="font-title text-title-lg text-primary">WhatsApp Us</h2>
               <p className="font-body text-body-sm text-on-surface-variant">
-                Fastest way to check stall stock, customize bowls, or confirm pickup.
+                Fastest way to check stall stock, customize bowls, or ask about 2 km delivery.
               </p>
               <p className="font-mono text-mono-md text-primary tabular-nums">
                 {brandProfile.phoneDisplay}

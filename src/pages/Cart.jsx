@@ -1,12 +1,14 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ShieldCheck, ShoppingBag } from 'lucide-react';
 import CartItem from '../components/CartItem';
 import ShowcaseNoticeCard from '../components/ShowcaseNoticeCard';
 import { useCart } from '../context/CartContext';
+import { useCustomerAuth } from '../context/CustomerAuthContext';
 import { useStore } from '../context/StoreContext';
 import { formatPrice } from '../data/products';
 
 export default function Cart() {
+  const navigate = useNavigate();
   const {
     items,
     totalItems,
@@ -18,8 +20,19 @@ export default function Cart() {
     removeItem,
     clearCart,
   } = useCart();
+  const { isLoggedIn, openLoginModal } = useCustomerAuth();
   const { isStallOpen, closedMessage, summaryHours, isProductSoldOut, isOrderingActive } =
     useStore();
+
+  const handleProceedToCheckout = () => {
+    if (!isLoggedIn) {
+      openLoginModal({
+        onSuccess: () => navigate('/checkout'),
+      });
+      return;
+    }
+    navigate('/checkout');
+  };
 
   if (!isOrderingActive) {
     return <ShowcaseNoticeCard title="Cart &amp; Online Ordering Are Paused" />;
@@ -169,7 +182,7 @@ export default function Cart() {
           <div className="bg-surface-container-low rounded-md p-3.5 border border-outline-variant flex items-start gap-2.5">
             <ShieldCheck className="w-4 h-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
             <p className="font-body text-body-sm text-on-surface-variant text-pretty">
-              Choose <strong>Pay Online (UPI / QR)</strong> or <strong>Pay at Stall / On Delivery</strong> at checkout and track live status in <strong>Your Orders</strong>.
+              Choose <strong>Pay Online (UPI / QR)</strong> or <strong>Pay on Delivery</strong> at checkout and track live status in <strong>Your Orders</strong>.
             </p>
           </div>
 
@@ -190,13 +203,16 @@ export default function Cart() {
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
           ) : (
-            <Link
-              to="/checkout"
+            <button
+              type="button"
+              onClick={handleProceedToCheckout}
               className="w-full inline-flex items-center justify-center gap-2 bg-accent text-on-accent px-6 py-3.5 rounded-full font-body transition-transform duration-state-change ease-state-change hover:opacity-95 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              <span className="text-label-lg">Proceed to Checkout</span>
+              <span className="text-label-lg">
+                {isLoggedIn ? 'Proceed to Checkout' : 'Login & Checkout'}
+              </span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </Link>
+            </button>
           )}
         </aside>
       </div>

@@ -224,7 +224,7 @@ export default function Home() {
               <div className="flex items-center gap-1.5">
                 <Clock className="w-5 h-5 text-primary" aria-hidden="true" />
                 <span className="font-label text-label-md text-on-surface">
-                  Pickup in 3 Mins
+                  2 km Local Delivery
                 </span>
               </div>
             </div>

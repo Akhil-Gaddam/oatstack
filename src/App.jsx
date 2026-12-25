@@ -2,10 +2,12 @@ import { useEffect } from 'react';
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
 import { BellRing, CheckCircle2, X } from 'lucide-react';
 import CustomerHistoryNav from './components/CustomerHistoryNav';
+import CustomerLoginModal from './components/CustomerLoginModal';
 import Navbar from './components/Navbar';
 import SiteAnalyticsTracker from './components/SiteAnalyticsTracker';
 import Footer from './components/Footer';
 import { CartProvider, useCart } from './context/CartContext';
+import { CustomerAuthProvider } from './context/CustomerAuthContext';
 import { OrderProvider, useOrders } from './context/OrderContext';
 import { ReviewProvider } from './context/ReviewContext';
 import { StoreProvider, useStore } from './context/StoreContext';
@@ -198,39 +200,42 @@ function AppShellFooter() {
 export default function App() {
   return (
     <StoreProvider>
-      <ReviewProvider>
-        <OrderProvider>
-          <CartProvider>
-            <BrowserRouter>
-              <ScrollToTop />
-              <SiteAnalyticsTracker />
-              <div className="min-h-screen flex flex-col bg-surface text-on-surface">
-                <Navbar />
-                <UnpaidOnlineOrderBar />
-                <CustomerHistoryNav />
-                <main className="flex-1">
-                  <Routes>
-                    <Route path="/" element={<Home />} />
-                    <Route path="/menu" element={<Menu />} />
-                    <Route path="/product/:id" element={<ProductDetails />} />
-                    <Route path="/cart" element={<Cart />} />
-                    <Route path="/checkout" element={<Checkout />} />
-                    <Route path="/orders" element={<Orders />} />
-                    <Route path="/about" element={<About />} />
-                    <Route path="/contact" element={<Contact />} />
-                    <Route path="/pay" element={<Pay />} />
-                    <Route path="/admin" element={<Admin />} />
-                    <Route path="*" element={<NotFoundPage />} />
-                  </Routes>
-                </main>
-                <AppShellFooter />
-                <GlobalToast />
-                <CustomerOrderAlertToast />
-              </div>
-            </BrowserRouter>
-          </CartProvider>
-        </OrderProvider>
-      </ReviewProvider>
+      <CustomerAuthProvider>
+        <ReviewProvider>
+          <OrderProvider>
+            <CartProvider>
+              <BrowserRouter>
+                <ScrollToTop />
+                <SiteAnalyticsTracker />
+                <div className="min-h-screen flex flex-col bg-surface text-on-surface">
+                  <Navbar />
+                  <UnpaidOnlineOrderBar />
+                  <CustomerHistoryNav />
+                  <main className="flex-1">
+                    <Routes>
+                      <Route path="/" element={<Home />} />
+                      <Route path="/menu" element={<Menu />} />
+                      <Route path="/product/:id" element={<ProductDetails />} />
+                      <Route path="/cart" element={<Cart />} />
+                      <Route path="/checkout" element={<Checkout />} />
+                      <Route path="/orders" element={<Orders />} />
+                      <Route path="/about" element={<About />} />
+                      <Route path="/contact" element={<Contact />} />
+                      <Route path="/pay" element={<Pay />} />
+                      <Route path="/admin" element={<Admin />} />
+                      <Route path="*" element={<NotFoundPage />} />
+                    </Routes>
+                  </main>
+                  <AppShellFooter />
+                  <GlobalToast />
+                  <CustomerOrderAlertToast />
+                  <CustomerLoginModal />
+                </div>
+              </BrowserRouter>
+            </CartProvider>
+          </OrderProvider>
+        </ReviewProvider>
+      </CustomerAuthProvider>
     </StoreProvider>
   );
 }

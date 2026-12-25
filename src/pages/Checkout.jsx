@@ -16,6 +16,7 @@ import {
 import MapAddressPicker from '../components/MapAddressPicker';
 import ShowcaseNoticeCard from '../components/ShowcaseNoticeCard';
 import { useCart } from '../context/CartContext';
+import { useCustomerAuth } from '../context/CustomerAuthContext';
 import { useOrders } from '../context/OrderContext';
 import { useStore } from '../context/StoreContext';
 import { STORE_CONFIG, formatPrice } from '../data/products';
@@ -42,7 +43,8 @@ const DELIVERY_INSTRUCTION_PRESETS = [
 export default function Checkout() {
   const navigate = useNavigate();
   const { items, subtotal, packagingFee, clearCart } = useCart();
-  const { placeDirectOrder } = useOrders();
+  const { customer, isLoggedIn, openLoginModal } = useCustomerAuth();
+  const { placeDirectOrder, setMyPhone } = useOrders();
   const {
     isStallOpen,
     closedMessage,
@@ -59,9 +61,19 @@ export default function Checkout() {
   );
   const orderingBlocked = !isStallOpen || !isOrderingActive || hasSoldOutItems;
 
-  const [customerName, setCustomerName] = useState('');
-  const [customerPhone, setCustomerPhone] = useState('');
-  const [orderType, setOrderType] = useState('Pickup');
+  const [customerName, setCustomerName] = useState(() => customer?.name || '');
+  const [customerPhone, setCustomerPhone] = useState(() => customer?.phone || '');
+  const orderType = 'Delivery';
+
+  useEffect(() => {
+    if (customer?.name && !customerName) {
+      setCustomerName(customer.name);
+    }
+    if (customer?.phone && !customerPhone) {
+      setCustomerPhone(customer.phone);
+      setMyPhone?.(customer.phone);
+    }
+  }, [customer, customerName, customerPhone, setMyPhone]);
   const [paymentMode, setPaymentMode] = useState('online');
   const [doorNumber, setDoorNumber] = useState('');
   const [blockFloor, setBlockFloor] = useState('');
@@ -231,7 +243,7 @@ export default function Checkout() {
           'Please select a 2 km area suggestion, Choose on Map, or enter your full street + 6-digit PIN code.';
       }
       if (gpsCheck.status === 'outside') {
-        nextErrors.withinDeliveryRadius = `Your GPS location is ${gpsCheck.distanceKm} km away (outside our ${STORE_CONFIG.deliveryRadiusKm} km delivery radius). Please select Stall Pickup instead.`;
+        nextErrors.withinDeliveryRadius = `Your GPS location is ${gpsCheck.distanceKm} km away (outside our ${STORE_CONFIG.deliveryRadiusKm} km delivery radius). We currently deliver only within ${STORE_CONFIG.deliveryRadiusKm} km of our stall.`;
       } else if (addressCheck.status === 'outside') {
         nextErrors.deliveryAddress = addressCheck.message;
       } else if (!withinDeliveryRadius) {
@@ -489,7 +501,18 @@ export default function Checkout() {
         >
           {/* Left Column: Customer & Fulfillment Details */}
           <div className="lg:col-span-7 bg-surface-container rounded-xl border border-outline-variant p-6 sm:p-8 shadow-sm flex flex-col gap-gutter-lg">
-            <h2 className="font-headline text-headline-sm text-primary">Customer Details</h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-headline text-headline-sm text-primary">Customer Details</h2>
+              {!isLoggedIn && (
+                <button
+                  type="button"
+                  onClick={() => openLoginModal()}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary-container text-primary font-label text-label-sm font-semibold hover:opacity-90"
+                >
+                  Login with Mobile OTP
+                </button>
+              )}
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
               <div className="flex flex-col gap-1.5">
@@ -561,58 +584,19 @@ export default function Checkout() {
               </div>
             </div>
 
-            {/* Order Type: Pickup or Delivery */}
+            {/* Order Type: Local Delivery Only */}
             <div className="flex flex-col gap-gutter-sm pt-gutter-xs">
-              <span className="font-label text-label-md text-on-surface">Order Type *</span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOrderType('Pickup');
-                    setWithinDeliveryRadius(false);
-                    setGpsCheck({ status: 'idle', distanceKm: null, message: '' });
-                    setErrors((prev) => ({
-                      ...prev,
-                      deliveryAddress: undefined,
-                      withinDeliveryRadius: undefined,
-                    }));
-                  }}
-                  aria-pressed={orderType === 'Pickup'}
-                  className={`text-left rounded-lg p-4 flex items-start gap-3 transition-colors duration-state-change ${
-                    orderType === 'Pickup'
-                      ? 'bg-primary-container/40 border-2 border-primary'
-                      : 'bg-surface-container-low border border-outline-variant hover:border-primary'
-                  }`}
-                >
-                  <Store className="w-5 h-5 text-primary mt-0.5 shrink-0" aria-hidden="true" />
-                  <div className="flex flex-col">
-                    <span className="font-title text-title-md text-primary">Stall Pickup</span>
-                    <span className="font-body text-body-sm text-on-surface-variant">
-                      Free · Ready in ~10 mins
-                    </span>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setOrderType('Delivery')}
-                  aria-pressed={orderType === 'Delivery'}
-                  className={`text-left rounded-lg p-4 flex items-start gap-3 transition-colors duration-state-change ${
-                    orderType === 'Delivery'
-                      ? 'bg-primary-container/40 border-2 border-primary'
-                      : 'bg-surface-container-low border border-outline-variant hover:border-primary'
-                  }`}
-                >
-                  <Truck className="w-5 h-5 text-primary mt-0.5 shrink-0" aria-hidden="true" />
-                  <div className="flex flex-col">
-                    <span className="font-title text-title-md text-primary">
-                      Local Delivery (Within {STORE_CONFIG.deliveryRadiusKm} km)
-                    </span>
-                    <span className="font-body text-body-sm text-on-surface-variant">
-                      Only within {STORE_CONFIG.deliveryRadiusKm} km of stall · +{formatPrice(STORE_CONFIG.deliveryFee)}
-                    </span>
-                  </div>
-                </button>
+              <span className="font-label text-label-md text-on-surface">Order Type</span>
+              <div className="text-left rounded-lg p-4 flex items-start gap-3 bg-primary-container/40 border-2 border-primary">
+                <Truck className="w-5 h-5 text-primary mt-0.5 shrink-0" aria-hidden="true" />
+                <div className="flex flex-col">
+                  <span className="font-title text-title-md text-primary">
+                    Local Delivery (Within {STORE_CONFIG.deliveryRadiusKm} km)
+                  </span>
+                  <span className="font-body text-body-sm text-on-surface-variant">
+                    Fresh online delivery only within {STORE_CONFIG.deliveryRadiusKm} km of stall · +{formatPrice(STORE_CONFIG.deliveryFee)}
+                  </span>
+                </div>
               </div>
             </div>
 
@@ -658,22 +642,6 @@ export default function Checkout() {
                   {gpsCheck.status === 'outside' && (
                     <div role="alert" className="flex flex-wrap items-center gap-2 text-error font-semibold">
                       <span>✗ {gpsCheck.message}</span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setOrderType('Pickup');
-                          setWithinDeliveryRadius(false);
-                          setGpsCheck({ status: 'idle', distanceKm: null, message: '' });
-                          setErrors((prev) => ({
-                            ...prev,
-                            deliveryAddress: undefined,
-                            withinDeliveryRadius: undefined,
-                          }));
-                        }}
-                        className="underline text-primary font-label text-label-sm"
-                      >
-                        Switch to Free Stall Pickup
-                      </button>
                     </div>
                   )}
                   {gpsCheck.status === 'error' && (
@@ -719,21 +687,9 @@ export default function Checkout() {
                       ) : suggestions.length === 0 ? (
                         <div className="p-3 font-body text-body-sm text-on-surface-variant flex flex-col gap-2">
                           {outOfZoneMatches.length > 0 ? (
-                            <>
-                              <span className="text-error font-semibold">
-                                &ldquo;{outOfZoneMatches[0].label}&rdquo; is ~{outOfZoneMatches[0].distanceKm} km away — only addresses within {STORE_CONFIG.deliveryRadiusKm} km of {stallLocation.stallName} are shown here.
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setOrderType('Pickup');
-                                  setSuggestionsOpen(false);
-                                }}
-                                className="self-start underline text-primary font-label text-label-sm"
-                              >
-                                Switch to Free Stall Pickup
-                              </button>
-                            </>
+                            <span className="text-error font-semibold">
+                              &ldquo;{outOfZoneMatches[0].label}&rdquo; is ~{outOfZoneMatches[0].distanceKm} km away — delivery is available only within {STORE_CONFIG.deliveryRadiusKm} km of {stallLocation.stallName}.
+                            </span>
                           ) : (
                             <span>
                               No matching addresses within {STORE_CONFIG.deliveryRadiusKm} km — use <strong>Choose on Map</strong> or type your street &amp; PIN below.
@@ -925,23 +881,6 @@ export default function Checkout() {
                       className="bg-error/10 border border-error rounded-md px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 text-body-sm text-error font-semibold"
                     >
                       <span>✗ {addressCheck.message}</span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setOrderType('Pickup');
-                          setWithinDeliveryRadius(false);
-                          setGpsCheck({ status: 'idle', distanceKm: null, message: '' });
-                          setAddressCheck({ status: 'idle', distanceKm: null, message: '' });
-                          setErrors((prev) => ({
-                            ...prev,
-                            deliveryAddress: undefined,
-                            withinDeliveryRadius: undefined,
-                          }));
-                        }}
-                        className="underline text-primary font-label text-label-sm"
-                      >
-                        Switch to Free Stall Pickup
-                      </button>
                     </div>
                   )}
                 </div>
@@ -996,9 +935,7 @@ export default function Checkout() {
                       Pay Online (UPI / QR)
                     </span>
                     <span className="font-body text-body-sm text-on-surface-variant">
-                      {orderType === 'Delivery'
-                        ? 'Pay online via UPI QR once our stall accepts your delivery order'
-                        : 'Pay online via UPI QR once our stall accepts your pickup order'}
+                      Pay online via UPI QR once our stall accepts your delivery order
                     </span>
                   </div>
                 </button>
@@ -1016,12 +953,10 @@ export default function Checkout() {
                   <Banknote className="w-5 h-5 text-primary mt-0.5 shrink-0" aria-hidden="true" />
                   <div className="flex flex-col">
                     <span className="font-title text-title-md text-primary">
-                      {orderType === 'Delivery' ? 'Pay on Delivery' : 'Pay at Stall'}
+                      Pay on Delivery
                     </span>
                     <span className="font-body text-body-sm text-on-surface-variant">
-                      {orderType === 'Delivery'
-                        ? 'Pay via QR / cash when delivered'
-                        : 'Pay via QR / cash at pickup'}
+                      Pay via QR / cash when delivered
                     </span>
                   </div>
                 </button>
@@ -1178,27 +1113,7 @@ export default function Checkout() {
                 aria-hidden="true"
               />
               <div className="font-body text-body-sm text-on-surface flex flex-col gap-1">
-                {orderType === 'Pickup' && paymentMode === 'online' && (
-                  <>
-                    <strong className="text-primary">
-                      Stall Pickup · Online Payment Policy
-                    </strong>
-                    <p className="text-on-surface-variant text-pretty">
-                      Fresh preparation begins <strong>only after our stall accepts your pickup order</strong>. Once accepted, you&apos;ll see an instant alert &amp; blinking <strong>Pay Online Now</strong> button in <strong>Your Orders</strong> so you can pay before pickup.
-                    </p>
-                  </>
-                )}
-                {orderType === 'Pickup' && paymentMode !== 'online' && (
-                  <>
-                    <strong className="text-primary">
-                      Stall Pickup · Pay at Stall Policy
-                    </strong>
-                    <p className="text-on-surface-variant text-pretty">
-                      Fresh preparation begins <strong>only after our stall accepts your pickup order</strong>. No advance payment needed — watch <strong>Your Orders</strong> for live updates and pay via <strong>Cash or Stall UPI QR</strong> when collecting.
-                    </p>
-                  </>
-                )}
-                {orderType === 'Delivery' && paymentMode === 'online' && (
+                {paymentMode === 'online' ? (
                   <>
                     <strong className="text-primary">
                       2 km Delivery · Online Payment Policy
@@ -1207,8 +1122,7 @@ export default function Checkout() {
                       Fresh preparation and local 2 km delivery begin <strong>only after our stall accepts your order</strong>. Once accepted, you&apos;ll see an instant alert &amp; blinking <strong>Pay Online Now</strong> button in <strong>Your Orders</strong> before dispatch.
                     </p>
                   </>
-                )}
-                {orderType === 'Delivery' && paymentMode !== 'online' && (
+                ) : (
                   <>
                     <strong className="text-primary">
                       2 km Delivery · Pay on Delivery Policy
@@ -1290,18 +1204,6 @@ export default function Checkout() {
         initialCoords={selectedCoords}
         onClose={() => setMapPickerOpen(false)}
         onConfirmLocation={handleConfirmMapLocation}
-        onSwitchToPickup={() => {
-          setMapPickerOpen(false);
-          setOrderType('Pickup');
-          setWithinDeliveryRadius(false);
-          setGpsCheck({ status: 'idle', distanceKm: null, message: '' });
-          setAddressCheck({ status: 'idle', distanceKm: null, message: '', lockedPin: null });
-          setErrors((prev) => ({
-            ...prev,
-            deliveryAddress: undefined,
-            withinDeliveryRadius: undefined,
-          }));
-        }}
       />
     </div>
   );

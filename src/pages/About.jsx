@@ -192,9 +192,9 @@ export default function About() {
               >
                 <Zap className="w-5 h-5" />
               </span>
-              <h3 className="font-title text-title-lg text-primary">Fast Pickup</h3>
+              <h3 className="font-title text-title-lg text-primary">Fast Delivery</h3>
               <p className="font-body text-body-sm text-on-surface-variant text-pretty">
-                Order ahead via WhatsApp and pick up your bowl fresh from the counter without waiting.
+                Order online and get your freshly prepared bowl delivered locally within 2 km of our stall.
               </p>
             </article>
 
@@ -301,7 +301,7 @@ export default function About() {
               Ready for Your Daily Bowl?
             </h2>
             <p className="font-body text-body-md text-on-surface-variant max-w-prose text-pretty">
-              Explore our freshly prepared menu or customize your own protein stack for quick stall pickup.
+              Explore our freshly prepared menu or customize your own protein stack for fresh local delivery within 2 km.
             </p>
           </div>
 
