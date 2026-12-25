@@ -10,6 +10,7 @@ import {
   Clock,
   Copy,
   Eye,
+  FileSpreadsheet,
   Lock,
   MessageCircle,
   Phone,
@@ -29,6 +30,7 @@ import AdminAnalyticsModal from '../components/AdminAnalyticsModal';
 import AdminBrandSettings from '../components/AdminBrandSettings';
 import AdminMenuEditor from '../components/AdminMenuEditor';
 import AdminRestoreModal from '../components/AdminRestoreModal';
+import AdminSalesSheetModal from '../components/AdminSalesSheetModal';
 import AdminStallMapPicker from '../components/AdminStallMapPicker';
 import StarRating from '../components/StarRating';
 import { useOrders } from '../context/OrderContext';
@@ -108,6 +110,7 @@ export default function Admin() {
   const [hasUnsavedEdit, setHasUnsavedEdit] = useState(false);
   const [incomingOrderBanner, setIncomingOrderBanner] = useState(null);
   const [analyticsOpen, setAnalyticsOpen] = useState(false);
+  const [salesSheetOpen, setSalesSheetOpen] = useState(false);
   const [restoreOpen, setRestoreOpen] = useState(false);
   const [restoreToast, setRestoreToast] = useState('');
   const prevOrderIdsRef = useRef(null);
@@ -509,6 +512,17 @@ export default function Admin() {
               <span>
                 Site Views · <strong className="font-mono tabular-nums">{analytics?.uniqueVisitors || 0}</strong> visitors
               </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSalesSheetOpen(true)}
+              aria-label="Open Daily Sales and Profit Sheet"
+              title="Open Daily Sales, Quantities, Expenses & Profit Sheet"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-sm font-bold border border-primary hover:opacity-95 shadow-xs transition-opacity"
+            >
+              <FileSpreadsheet className="w-4 h-4" aria-hidden="true" />
+              <span>Sales &amp; Profit Sheet</span>
             </button>
 
             <button
@@ -1676,6 +1690,10 @@ export default function Admin() {
       <AdminAnalyticsModal
         isOpen={analyticsOpen}
         onClose={() => setAnalyticsOpen(false)}
+      />
+      <AdminSalesSheetModal
+        isOpen={salesSheetOpen}
+        onClose={() => setSalesSheetOpen(false)}
       />
       <AdminRestoreModal
         isOpen={restoreOpen}
