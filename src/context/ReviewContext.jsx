@@ -73,9 +73,9 @@ const SEEDED_REVIEWS = [
   {
     id: 'seed-elena',
     productIds: ['tropical-delight-chia-bowl'],
-    productNames: ['Tropical Delight Chia Bowl'],
+    productNames: ['Chia Bowl with Fresh Fruits'],
     productId: 'tropical-delight-chia-bowl',
-    productName: 'Tropical Delight Chia Bowl',
+    productName: 'Chia Bowl with Fresh Fruits',
     author: TESTIMONIALS[2].author,
     role: TESTIMONIALS[2].role,
     rating: 5,

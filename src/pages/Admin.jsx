@@ -12,6 +12,7 @@ import {
   Eye,
   FileSpreadsheet,
   Lock,
+  Mail,
   MessageCircle,
   Phone,
   Power,
@@ -61,6 +62,7 @@ export default function Admin() {
     products,
     analytics,
     deletedBackups,
+    brandProfile,
     saveProduct,
     qrImageUrl,
     upiId,
@@ -68,6 +70,7 @@ export default function Admin() {
     summaryHours,
     isAdminUnlocked,
     unlockAdmin,
+    unlockAdminDirectly,
     lockAdmin,
     updateTimings,
     toggleProductStock,
@@ -101,6 +104,14 @@ export default function Admin() {
   const navigate = useNavigate();
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState('');
+  const [authTab, setAuthTab] = useState('otp'); // 'otp' | 'pin'
+  const [otpSent, setOtpSent] = useState(false);
+  const [expectedOwnerOtp, setExpectedOwnerOtp] = useState('');
+  const [ownerOtpExpiryMs, setOwnerOtpExpiryMs] = useState(0);
+  const [ownerOtpInput, setOwnerOtpInput] = useState('');
+  const [ownerOtpStatus, setOwnerOtpStatus] = useState('');
+  const [ownerOtpError, setOwnerOtpError] = useState('');
+  const [sendingOwnerOtp, setSendingOwnerOtp] = useState(false);
   const [copiedConfig, setCopiedConfig] = useState(false);
   const [orderTab, setOrderTab] = useState('active');
   const [orderTypeFilter, setOrderTypeFilter] = useState('all');
@@ -341,6 +352,93 @@ export default function Admin() {
     .filter((o) => o.isPaid || o.status === 'completed')
     .reduce((sum, o) => sum + (Number(o.total) || 0), 0);
 
+  const configuredOwnerEmail =
+    brandProfile?.ownerEmail || STORE_CONFIG.ownerAuth?.ownerEmail || '';
+  const emailJsCfg = STORE_CONFIG.ownerAuth || {};
+  const hasEmailJsKeys = Boolean(
+    emailJsCfg.emailJsServiceId &&
+      emailJsCfg.emailJsTemplateId &&
+      emailJsCfg.emailJsPublicKey
+  );
+
+  const maskEmail = (email) => {
+    const parts = String(email || '').split('@');
+    if (parts.length !== 2) return email;
+    const local = parts[0];
+    const maskedLocal =
+      local.length <= 2 ? `${local[0] || '*'}*` : `${local.slice(0, 2)}***`;
+    return `${maskedLocal}@${parts[1]}`;
+  };
+
+  const handleSendOwnerOtp = async () => {
+    if (!configuredOwnerEmail) {
+      setOwnerOtpError(
+        'Owner email is not set yet. Unlock with your Backup PIN below and add your email in Brand & Contact Settings (or STORE_CONFIG.ownerAuth.ownerEmail).'
+      );
+      return;
+    }
+    if (!hasEmailJsKeys) {
+      setOwnerOtpError(
+        'EmailJS keys are not added yet in STORE_CONFIG.ownerAuth (products.js). Use Backup PIN below until you add them.'
+      );
+      return;
+    }
+
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    setSendingOwnerOtp(true);
+    setOwnerOtpError('');
+    setOwnerOtpStatus('');
+
+    try {
+      const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          service_id: emailJsCfg.emailJsServiceId,
+          template_id: emailJsCfg.emailJsTemplateId,
+          user_id: emailJsCfg.emailJsPublicKey,
+          template_params: {
+            to_email: configuredOwnerEmail,
+            otp_code: code,
+            brand_name: brandProfile?.brandName || 'OAT STACK',
+          },
+        }),
+      });
+      if (!res.ok) {
+        throw new Error('Email service returned an error. Check your EmailJS IDs.');
+      }
+      setExpectedOwnerOtp(code);
+      setOwnerOtpExpiryMs(Date.now() + 5 * 60 * 1000);
+      setOtpSent(true);
+      setOwnerOtpInput('');
+      setOwnerOtpStatus(`6-digit OTP sent to ${maskEmail(configuredOwnerEmail)} (valid 5 mins).`);
+    } catch (err) {
+      setOwnerOtpError(
+        err?.message || 'Could not send OTP email. Check internet or use Backup PIN.'
+      );
+    } finally {
+      setSendingOwnerOtp(false);
+    }
+  };
+
+  const handleVerifyOwnerOtp = (event) => {
+    event.preventDefault();
+    const cleaned = ownerOtpInput.replace(/\D/g, '');
+    if (!expectedOwnerOtp || Date.now() > ownerOtpExpiryMs) {
+      setOwnerOtpError('OTP expired. Please tap Resend OTP.');
+      return;
+    }
+    if (cleaned !== expectedOwnerOtp) {
+      setOwnerOtpError('Incorrect 6-digit OTP. Please check your email and try again.');
+      return;
+    }
+    setOwnerOtpError('');
+    setOwnerOtpInput('');
+    setOtpSent(false);
+    setExpectedOwnerOtp('');
+    unlockAdminDirectly();
+  };
+
   const handleUnlock = (event) => {
     event.preventDefault();
     const ok = unlockAdmin(pinInput);
@@ -393,49 +491,178 @@ export default function Admin() {
             </div>
           </div>
 
-          <form onSubmit={handleUnlock} className="flex flex-col gap-gutter-md pt-2">
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="admin-pin"
-                className="font-label text-label-md text-on-surface"
-              >
-                Enter Stall Admin PIN
-              </label>
-              <input
-                id="admin-pin"
-                type="password"
-                inputMode="numeric"
-                value={pinInput}
-                onChange={(e) => {
-                  setPinInput(e.target.value);
-                  if (pinError) setPinError('');
-                }}
-                placeholder="Enter your 4-digit admin PIN"
-                className={`rounded-md border px-4 py-3 font-mono text-body-md text-on-surface bg-surface-container-low focus:outline-none focus:ring-2 ${
-                  pinError
-                    ? 'border-error focus:border-error focus:ring-error/20'
-                    : 'border-outline-variant focus:border-primary focus:ring-primary/20'
-                }`}
-              />
-              {pinError && (
-                <p role="alert" className="text-body-sm text-error">
-                  {pinError}
-                </p>
-              )}
-              <p className="font-body text-label-sm text-on-surface-variant">
-                Owner-only access. You can set a private PIN in{' '}
-                <code className="font-mono">STORE_CONFIG.adminPin</code>.
-              </p>
-            </div>
-
+          {/* Auth Method Tabs: Email OTP vs Backup PIN */}
+          <div className="grid grid-cols-2 rounded-full bg-surface-container-low border border-outline-variant p-1 gap-1">
             <button
-              type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 bg-primary text-on-primary px-6 py-3.5 rounded-full font-label text-label-lg hover:opacity-95"
+              type="button"
+              onClick={() => {
+                setAuthTab('otp');
+                setPinError('');
+              }}
+              className={`py-2 rounded-full font-label text-label-sm font-bold transition-colors ${
+                authTab === 'otp'
+                  ? 'bg-primary text-on-primary'
+                  : 'text-on-surface-variant hover:text-primary'
+              }`}
             >
-              <Unlock className="w-4 h-4 text-accent" aria-hidden="true" />
-              <span>Unlock Stall Controls</span>
+              Email OTP Login
             </button>
-          </form>
+            <button
+              type="button"
+              onClick={() => {
+                setAuthTab('pin');
+                setOwnerOtpError('');
+              }}
+              className={`py-2 rounded-full font-label text-label-sm font-bold transition-colors ${
+                authTab === 'pin'
+                  ? 'bg-primary text-on-primary'
+                  : 'text-on-surface-variant hover:text-primary'
+              }`}
+            >
+              Backup Owner PIN
+            </button>
+          </div>
+
+          {authTab === 'otp' ? (
+            <div className="flex flex-col gap-gutter-md pt-1">
+              <div className="bg-surface-container-low rounded-xl border border-outline-variant p-3.5 flex flex-col gap-1 text-body-sm">
+                <div className="flex items-center gap-2 font-label text-label-sm text-primary font-semibold">
+                  <Mail className="w-4 h-4 text-accent" aria-hidden="true" />
+                  <span>
+                    Owner Email:{' '}
+                    {configuredOwnerEmail
+                      ? maskEmail(configuredOwnerEmail)
+                      : 'Not set yet'}
+                  </span>
+                </div>
+                <span className="text-[11px] text-on-surface-variant">
+                  Owner Mobile: {brandProfile?.phoneDisplay || STORE_CONFIG.phoneDisplay}
+                </span>
+              </div>
+
+              {!otpSent ? (
+                <button
+                  type="button"
+                  onClick={handleSendOwnerOtp}
+                  disabled={sendingOwnerOtp}
+                  className="w-full inline-flex items-center justify-center gap-2 bg-accent text-on-accent px-6 py-3.5 rounded-full font-label text-label-lg font-bold hover:opacity-95 disabled:opacity-60"
+                >
+                  <Mail className="w-4 h-4" aria-hidden="true" />
+                  <span>
+                    {sendingOwnerOtp ? 'Sending OTP...' : 'Send 6-Digit OTP to Owner Email'}
+                  </span>
+                </button>
+              ) : (
+                <form onSubmit={handleVerifyOwnerOtp} className="flex flex-col gap-3">
+                  {ownerOtpStatus && (
+                    <p role="status" className="text-body-sm text-primary font-semibold">
+                      {ownerOtpStatus}
+                    </p>
+                  )}
+                  <div className="flex flex-col gap-1.5">
+                    <label
+                      htmlFor="owner-otp-input"
+                      className="font-label text-label-md text-on-surface"
+                    >
+                      Enter 6-Digit Email OTP
+                    </label>
+                    <input
+                      id="owner-otp-input"
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      autoFocus
+                      value={ownerOtpInput}
+                      onChange={(e) => {
+                        setOwnerOtpInput(e.target.value.replace(/\D/g, '').slice(0, 6));
+                        if (ownerOtpError) setOwnerOtpError('');
+                      }}
+                      placeholder="• • • • • •"
+                      className="w-full text-center tracking-[0.5em] rounded-md border border-outline-variant bg-surface-container-low px-4 py-3 font-mono text-headline-sm text-primary focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={ownerOtpInput.length !== 6}
+                    className="w-full inline-flex items-center justify-center gap-2 bg-primary text-on-primary px-6 py-3.5 rounded-full font-label text-label-lg font-bold hover:opacity-95 disabled:opacity-50"
+                  >
+                    <Unlock className="w-4 h-4 text-accent" aria-hidden="true" />
+                    <span>Verify OTP &amp; Unlock</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSendOwnerOtp}
+                    disabled={sendingOwnerOtp}
+                    className="text-label-sm text-primary font-semibold hover:underline self-center"
+                  >
+                    Resend OTP
+                  </button>
+                </form>
+              )}
+
+              {ownerOtpError && (
+                <div
+                  role="alert"
+                  className="bg-error/10 border border-error/40 rounded-lg p-3 text-body-sm text-error flex flex-col gap-2"
+                >
+                  <span>{ownerOtpError}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthTab('pin');
+                      setOwnerOtpError('');
+                    }}
+                    className="self-start underline font-label text-label-sm text-primary font-bold"
+                  >
+                    Switch to Backup Owner PIN →
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <form onSubmit={handleUnlock} className="flex flex-col gap-gutter-md pt-1">
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="admin-pin"
+                  className="font-label text-label-md text-on-surface"
+                >
+                  Enter Backup Admin PIN
+                </label>
+                <input
+                  id="admin-pin"
+                  type="password"
+                  inputMode="numeric"
+                  value={pinInput}
+                  onChange={(e) => {
+                    setPinInput(e.target.value);
+                    if (pinError) setPinError('');
+                  }}
+                  placeholder="Enter your 4-digit admin PIN"
+                  className={`rounded-md border px-4 py-3 font-mono text-body-md text-on-surface bg-surface-container-low focus:outline-none focus:ring-2 ${
+                    pinError
+                      ? 'border-error focus:border-error focus:ring-error/20'
+                      : 'border-outline-variant focus:border-primary focus:ring-primary/20'
+                  }`}
+                />
+                {pinError && (
+                  <p role="alert" className="text-body-sm text-error">
+                    {pinError}
+                  </p>
+                )}
+                <p className="font-body text-label-sm text-on-surface-variant">
+                  Backup PIN in <code className="font-mono">STORE_CONFIG.adminPin</code>.
+                </p>
+              </div>
+
+              <button
+                type="submit"
+                className="w-full inline-flex items-center justify-center gap-2 bg-primary text-on-primary px-6 py-3.5 rounded-full font-label text-label-lg hover:opacity-95"
+              >
+                <Unlock className="w-4 h-4 text-accent" aria-hidden="true" />
+                <span>Unlock Stall Controls</span>
+              </button>
+            </form>
+          )}
         </div>
       </section>
     );

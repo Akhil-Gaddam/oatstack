@@ -16,8 +16,16 @@ export const STORE_CONFIG = {
   packagingFee: 0,
   deliveryFee: 40,
   deliveryRadiusKm: 2,
-  // Configurable PIN for the /admin stall owner dashboard
+  // Configurable PIN (backup) & Email OTP settings for /admin stall owner dashboard
   adminPin: '1234',
+  ownerAuth: {
+    // Update your personal email here (or inside /admin -> Brand & Contact Settings)
+    ownerEmail: '',
+    // Free EmailJS keys (from emailjs.com) to send real 6-digit OTPs to your email
+    emailJsServiceId: '',
+    emailJsTemplateId: '',
+    emailJsPublicKey: '',
+  },
   paymentConfig: {
     // Option 1: Paste a hosted payment link (e.g. Razorpay.me / PhonePe link) to auto-include inside WhatsApp acceptance
     paymentLinkUrl: '',
@@ -190,7 +198,7 @@ export const PRODUCTS = [
   },
   {
     id: 'crunchy-nut-butter-rice-cakes',
-    name: 'Crunchy Nut Butter Rice Cakes',
+    name: 'Rice Cakes Nutty Crunch',
     category: 'Nutri Bites',
     badgeLabel: 'Nutri Bites · Crisp & Wholesome',
     displayPrice: 79,
@@ -226,7 +234,7 @@ export const PRODUCTS = [
   },
   {
     id: 'tropical-delight-chia-bowl',
-    name: 'Tropical Delight Chia Bowl',
+    name: 'Chia Bowl with Fresh Fruits',
     category: 'Fruit Bowls',
     badgeLabel: 'Fruit Bowls · Fresh Daily',
     displayPrice: 89,
@@ -272,10 +280,10 @@ export const PRODUCTS = [
     hiddenByDefault: true,
     isBestSeller: false,
     description:
-      'Thick, creamy high-protein shake blended with milk, almonds, cashews (kaju), raisins (kismis), watermelon, sunflower, flax & pumpkin seeds, and naturally sweetened with honey.',
+      'Thick, creamy high-protein shake blended with high-protein oats, milk, almonds, cashews (kaju), raisins (kismis), watermelon, sunflower, flax & pumpkin seeds, and naturally sweetened with honey.',
     ingredients: [
+      'High-Protein Oats',
       'Milk',
-      'Protein Powder (Whey / Plant)',
       'Almonds',
       'Cashews (Kaju)',
       'Raisins (Kismis)',
@@ -300,7 +308,7 @@ export const PRODUCTS = [
   },
   {
     id: 'fresh-masala-veggie-bowl',
-    name: 'Fresh Masala Veggie Bowl',
+    name: 'Fresh Veggie Bowl',
     category: 'Veggie Bowls',
     badgeLabel: 'Veggie Bowls · Fresh Crunch',
     displayPrice: 89,
@@ -310,19 +318,18 @@ export const PRODUCTS = [
     hiddenByDefault: true,
     isBestSeller: false,
     description:
-      'Crisp, protein-rich healthy veggie bowl tossed fresh with sweet corn, beans, carrot, cucumber (keera), onions, light masala, and salt.',
+      'Crisp, wholesome healthy veggie bowl tossed fresh with sweet corn, beans, carrot, cucumber (keera), onions, and a pinch of salt.',
     ingredients: [
       'Sweet Corn',
       'Beans',
       'Carrot',
       'Cucumber (Keera)',
       'Onions',
-      'Chaat Masala',
       'Salt',
     ],
     image: '/images/fresh_veggie_bowl.jpg',
     prepNote:
-      'Chopped and tossed fresh with light masala and salt. Replace with your own photo in Admin when launching!',
+      'Chopped and tossed fresh with a light pinch of salt for clean everyday nutrition.',
     nutrition: {
       isPlaceholder: true,
       statusLabel: '1 Serving (Est.)',
@@ -405,7 +412,7 @@ export const TESTIMONIALS = [
   {
     id: 'elena',
     quote:
-      'Finally a healthy food stall with honest whole ingredients. The Tropical Delight Chia Bowl with apple, banana, and pomegranate is bright and refreshing.',
+      'Finally a healthy food stall with honest whole ingredients. The Chia Bowl with Fresh Fruits with apple, banana, and pomegranate is bright and refreshing.',
     author: 'Elena Rostova',
     role: 'Pilates Instructor · Studio Founder',
   },

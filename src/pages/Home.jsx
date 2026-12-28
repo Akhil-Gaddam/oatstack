@@ -252,16 +252,6 @@ export default function Home() {
                 <span className="font-title text-title-md text-primary">
                   {featuredHeroProduct.name}
                 </span>
-                <span className="font-mono text-mono-md text-on-surface-variant tabular-nums">
-                  {featuredHeroProduct.displayPrice > featuredHeroProduct.price && (
-                    <del className="text-outline line-through mr-2">
-                      {formatPrice(featuredHeroProduct.displayPrice)}
-                    </del>
-                  )}
-                  <span className="text-primary font-bold">
-                    {formatPrice(featuredHeroProduct.price)}
-                  </span>
-                </span>
               </div>
             </div>
           </div>

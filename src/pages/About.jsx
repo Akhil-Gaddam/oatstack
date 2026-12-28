@@ -262,7 +262,7 @@ export default function About() {
           <div className="rounded-lg overflow-hidden bg-surface-container border border-outline-variant aspect-square">
             <img
               src="/images/crunchy_rice_cakes.jpg"
-              alt="Crunchy Nut Butter Rice Cakes"
+              alt="Rice Cakes Nutty Crunch"
               className="w-full h-full object-cover"
             />
           </div>
@@ -276,7 +276,7 @@ export default function About() {
           <div className="rounded-lg overflow-hidden bg-surface-container border border-outline-variant aspect-square">
             <img
               src="/images/tropical_chia_bowl.jpg"
-              alt="Tropical Delight Chia Bowl"
+              alt="Chia Bowl with Fresh Fruits"
               className="w-full h-full object-cover"
             />
           </div>

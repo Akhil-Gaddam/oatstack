@@ -239,6 +239,7 @@ const DEFAULT_BRAND_PROFILE = {
   whatsappNumber: STORE_CONFIG.whatsappNumber || '917981631052',
   phoneDisplay: STORE_CONFIG.phoneDisplay || '+91 79816 31052',
   email: STORE_CONFIG.email || 'hello@oatstack.co',
+  ownerEmail: STORE_CONFIG.ownerAuth?.ownerEmail || '',
   instagramHandle: STORE_CONFIG.instagramHandle || '@oatstack.co',
   instagramUrl: STORE_CONFIG.instagramUrl || 'https://instagram.com',
   heroImage: '/images/hero_protein_oats.jpg',
@@ -260,6 +261,7 @@ function normalizeBrandProfile(raw) {
     whatsappNumber: rawWa || DEFAULT_BRAND_PROFILE.whatsappNumber,
     phoneDisplay: String(raw.phoneDisplay || DEFAULT_BRAND_PROFILE.phoneDisplay).trim(),
     email: String(raw.email || DEFAULT_BRAND_PROFILE.email).trim(),
+    ownerEmail: String(raw.ownerEmail ?? DEFAULT_BRAND_PROFILE.ownerEmail).trim(),
     instagramHandle: String(
       raw.instagramHandle || DEFAULT_BRAND_PROFILE.instagramHandle
     ).trim(),
@@ -455,6 +457,15 @@ export function StoreProvider({ children }) {
       return true;
     }
     return false;
+  }, []);
+
+  const unlockAdminDirectly = useCallback(() => {
+    setIsAdminUnlocked(true);
+    try {
+      window.sessionStorage.setItem(ADMIN_AUTH_KEY, 'true');
+    } catch {
+      // Ignore session storage error
+    }
   }, []);
 
   const lockAdmin = useCallback(() => {
@@ -1127,6 +1138,7 @@ export function StoreProvider({ children }) {
       summaryHours,
       isAdminUnlocked,
       unlockAdmin,
+      unlockAdminDirectly,
       lockAdmin,
       updateTimings,
       toggleProductStock,
@@ -1173,6 +1185,7 @@ export function StoreProvider({ children }) {
       summaryHours,
       isAdminUnlocked,
       unlockAdmin,
+      unlockAdminDirectly,
       lockAdmin,
       updateTimings,
       toggleProductStock,

@@ -220,6 +220,24 @@ export default function AdminBrandSettings() {
 
         <div className="sm:col-span-2 flex flex-col gap-1">
           <label className="font-label text-label-sm text-on-surface">
+            Owner Login Email (for Admin OTP Login)
+          </label>
+          <input
+            type="email"
+            value={draft.ownerEmail || ''}
+            onChange={(e) =>
+              setDraft((prev) => ({ ...prev, ownerEmail: e.target.value }))
+            }
+            placeholder="your-personal-email@gmail.com"
+            className="rounded-md border border-outline-variant bg-surface-container-low px-3.5 py-2 text-body-sm text-on-surface focus:border-primary focus:outline-none"
+          />
+          <span className="text-[11px] font-body text-on-surface-variant">
+            Used only for Owner Dashboard OTP login (not shown publicly to customers).
+          </span>
+        </div>
+
+        <div className="sm:col-span-2 flex flex-col gap-1">
+          <label className="font-label text-label-sm text-on-surface">
             Instagram Page URL
           </label>
           <input
