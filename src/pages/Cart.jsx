@@ -164,7 +164,7 @@ export default function Cart() {
             </div>
             <div className="flex items-center justify-between gap-2">
               <span className="font-body text-body-sm text-on-surface-variant">
-                Delivery Fee (within 2 km, if selected)
+                Delivery Fee (within 2 km)
               </span>
               <span className="font-body text-body-sm text-on-surface-variant">
                 Calculated next
